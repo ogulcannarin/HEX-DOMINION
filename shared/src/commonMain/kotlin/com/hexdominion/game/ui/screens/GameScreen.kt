@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,7 +24,7 @@ import com.hexdominion.game.core.model.*
 import com.hexdominion.game.core.campaign.GoalType
 import com.hexdominion.game.core.replay.ReplayMode
 import com.hexdominion.game.core.replay.ReplayModes
-import com.hexdominion.game.ui.components.AnimatedEnergy
+import com.hexdominion.game.ui.components.*
 import com.hexdominion.game.ui.components.HexBoard
 import com.hexdominion.game.ui.animation.MoveAnimation
 import com.hexdominion.game.core.engine.Foresight
@@ -100,14 +99,13 @@ internal fun GameScreen(ui: GameUiState, game: GameState, model: GameViewModel) 
                 Text(turnState, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
-            OutlinedButton(onClick = model::pause, enabled = !ui.paused && game.outcome == null,
-                contentPadding = PaddingValues(horizontal = 13.dp)) {
-                Text("Duraklat")
-            }
+            CommandButton("Duraklat", model::pause, tone = Tone.SECONDARY, enabled = !ui.paused && game.outcome == null,
+                height = 40.dp, fontSize = 13.sp, horizontalPadding = 12.dp)
         }
         Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
-        Surface(color = Panel, shape = RoundedCornerShape(19.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = if (compact) 6.dp else 9.dp)) {
+        HexPanel(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = if (compact) 7.dp else 10.dp),
+            verticalArrangement = Arrangement.Top) {
+            Column(Modifier.fillMaxWidth()) {
                 if (advanced) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         for (owner in game.turnOrder) {
@@ -145,10 +143,11 @@ internal fun GameScreen(ui: GameUiState, game: GameState, model: GameViewModel) 
             val counter = if (active.amount > 1 && active.type != GoalType.TIME) {
                 " · ${mission.progress(game, active).coerceAtMost(active.amount)}/${active.amount}"
             } else ""
-            Surface(color = Panel, shape = RoundedCornerShape(12.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line),
-                modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
-                Text(active.description + counter, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    color = Gold, fontSize = 12.sp, maxLines = 2)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp).background(Gold.copy(alpha = 0.10f), chamfer(7.dp))
+                .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("HEDEF", color = Gold.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(active.description + counter, color = Gold, fontSize = 12.sp, maxLines = 2, fontWeight = FontWeight.SemiBold)
             }
         }
         if (run != null) {
@@ -165,8 +164,8 @@ internal fun GameScreen(ui: GameUiState, game: GameState, model: GameViewModel) 
         }
         Box(
             Modifier.weight(1f).fillMaxWidth().padding(vertical = if (compact) 5.dp else 9.dp)
-                .background(Brush.radialGradient(listOf(Color(0xFF1A2A48), Night)), RoundedCornerShape(22.dp))
-                .border(1.dp, Line.copy(alpha = 0.65f), RoundedCornerShape(22.dp)),
+                .background(Brush.radialGradient(listOf(Color(0xFF1A2A48), Night.copy(alpha = 0.9f))), chamfer(18.dp))
+                .border(1.dp, Line.copy(alpha = 0.65f), chamfer(18.dp)),
             contentAlignment = Alignment.Center
         ) {
             HexBoard(game, ui.selected, candidates, enabled, settings.reducedMotion, animation,
@@ -180,15 +179,20 @@ internal fun GameScreen(ui: GameUiState, game: GameState, model: GameViewModel) 
             PowerPanel(game, ui, model)
             Spacer(Modifier.height(6.dp))
         }
-        Surface(color = Panel, shape = RoundedCornerShape(19.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
-            Column(Modifier.fillMaxWidth().padding(if (compact) 9.dp else 12.dp)) {
+        HexPanel(Modifier.fillMaxWidth(), accent = chosen?.owner?.accent() ?: ui.targeting?.accent,
+            contentPadding = PaddingValues(if (compact) 10.dp else 13.dp), verticalArrangement = Arrangement.Top) {
+            Column(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(9.dp).background(chosen?.owner?.accent() ?: Blue, CircleShape))
+                    Box(Modifier.size(10.dp).background(chosen?.owner?.accent() ?: Blue, chamfer(3.dp)))
                     Text(ui.targeting?.title ?: chosen?.terrain?.label ?: "Bölge seç", color = Ink, fontWeight = FontWeight.Bold,
                         fontSize = 18.sp, modifier = Modifier.weight(1f))
                     val costLabel = check?.cost?.let { "$it enerji" }
-                    if (costLabel != null) Text(costLabel, color = if (check.error == MoveError.LOW_ENERGY) Red else Mint,
-                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    if (costLabel != null) {
+                        val costColor = if (check.error == MoveError.LOW_ENERGY) Red else Mint
+                        Text(costLabel, color = costColor, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                            modifier = Modifier.background(costColor.copy(alpha = 0.12f), chamfer(5.dp))
+                                .padding(horizontal = 8.dp, vertical = 3.dp))
+                    }
                 }
                 val hint = if (ui.targeting != null) {
                     if (ui.error == MoveError.INVALID_TARGET) "Vurgulu bir hedef seç."
@@ -230,43 +234,36 @@ internal fun GameScreen(ui: GameUiState, game: GameState, model: GameViewModel) 
                     fontWeight = if (alert != null) FontWeight.Bold else FontWeight.Normal, maxLines = 2,
                     modifier = Modifier.padding(top = 2.dp).semantics { liveRegion = LiveRegionMode.Polite })
                 Spacer(Modifier.height(if (compact) 5.dp else 8.dp))
-                val padding = PaddingValues(horizontal = if (compact) 6.dp else 12.dp)
-                val actionFont = if (compact) 12.sp else 14.sp
-                Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 9.dp)) {
-                    Button(onClick = { model.capture(ui.revision) },
+                val padding = if (compact) 4.dp else 8.dp
+                val actionFont = if (compact) 13.sp else 15.sp
+                Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 10.dp)) {
+                    CommandButton("Fethet", { model.capture(ui.revision) }, Modifier.weight(1.15f),
                         enabled = enabled && ui.targeting == null && check?.cost != null && check.error == null,
-                        modifier = Modifier.weight(1f).height(48.dp), contentPadding = padding) {
-                        Text("Fethet", fontWeight = FontWeight.Bold, maxLines = 1, fontSize = actionFont)
-                    }
+                        height = 50.dp, fontSize = actionFont, horizontalPadding = padding)
                     if (upgradeAvailable) {
-                        OutlinedButton(onClick = { model.upgrade(ui.revision) },
-                            enabled = enabled && ui.targeting == null && upgrade?.cost != null && upgrade.error == null,
-                            contentPadding = PaddingValues(horizontal = 4.dp),
-                            modifier = Modifier.weight(1.22f).height(48.dp)) {
-                            Text(upgrade?.cost?.let { "Güçlendir · $it" } ?: "Güçlendir", maxLines = 1, fontSize = 12.sp)
-                        }
+                        CommandButton("Güçlendir", { model.upgrade(ui.revision) }, Modifier.weight(1.15f), Tone.SECONDARY,
+                            accent = Mint, enabled = enabled && ui.targeting == null && upgrade?.cost != null && upgrade.error == null,
+                            height = 50.dp, fontSize = 13.sp, horizontalPadding = 4.dp,
+                            detail = upgrade?.cost?.let { "$it enerji" })
                     }
-                    OutlinedButton(onClick = { model.pass(ui.revision) }, enabled = enabled,
-                        modifier = Modifier.weight(1f).height(48.dp), contentPadding = padding) {
-                        Text("Tur geç", maxLines = 1, fontSize = actionFont)
-                    }
+                    CommandButton("Tur geç", { model.pass(ui.revision) }, Modifier.weight(1f), Tone.SECONDARY,
+                        enabled = enabled, height = 50.dp, fontSize = actionFont, horizontalPadding = padding)
                 }
             }
         }
     }
 
     if (ui.paused) {
-        AlertDialog(onDismissRequest = model::resume, title = { Text("Oyun duraklatıldı") },
+        AlertDialog(onDismissRequest = model::resume, shape = chamfer(16.dp), containerColor = PanelRaised,
+            title = { Text("Oyun duraklatıldı", fontWeight = FontWeight.Black) },
             text = mission?.let { run -> { Text(run.definition.mainGoals.joinToString("\n") { it.description } +
                 "\nBaşkentini kaybedersen veya süre dolarsa bölüm sona erer.") } },
-            confirmButton = { TextButton(onClick = model::resume) { Text("Devam et") } },
-            dismissButton = { TextButton(onClick = { model.show(when {
+            confirmButton = { CommandButton("Devam et", model::resume, icon = MenuSymbol.PLAY, height = 44.dp, fontSize = 15.sp) },
+            dismissButton = { CommandButton(if (mission == null) "Ana menü" else "Kampanya", { model.show(when {
                 run != null -> Screen.MODES
                 mission != null -> Screen.CAMPAIGN
                 else -> Screen.MENU
-            }) }) {
-                Text(if (mission == null) "Ana menü" else "Kampanyaya dön")
-            } })
+            }) }, tone = Tone.SECONDARY, height = 44.dp, fontSize = 14.sp) })
     }
 }
 
@@ -284,15 +281,13 @@ private fun PowerPanel(game: GameState, ui: GameUiState, model: GameViewModel) {
                 power == Power.OVERCHARGE && game.energyOf(Owner.PLAYER) == model.engine.balance.maxEnergy -> "Enerji dolu"
                 else -> "Hazır"
             }
-            Surface(onClick = { model.power(power, ui.revision) }, enabled = enabled,
-                modifier = Modifier.weight(1f).height(48.dp),
-                shape = RoundedCornerShape(12.dp), color = if (armed) PanelRaised else Panel,
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (armed) power.accent else Line)) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text(power.title, fontSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold,
-                        color = if (enabled) power.accent else Muted)
-                    Text(note, fontSize = 10.sp, maxLines = 1, color = Muted)
-                }
+            HexPanel(Modifier.weight(1f).height(50.dp), accent = if (enabled || armed) power.accent else null,
+                onClick = { model.power(power, ui.revision) }, enabled = enabled, selected = armed,
+                contentPadding = PaddingValues(horizontal = 2.dp), verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(power.title, fontSize = 12.sp, maxLines = 1, fontWeight = FontWeight.Bold,
+                    color = if (enabled || armed) power.accent else Muted.copy(alpha = 0.7f))
+                Text(note, fontSize = 10.sp, maxLines = 1, color = if (armed) Ink else Muted)
             }
         }
     }
@@ -344,8 +339,8 @@ private fun BattleNotice(animation: MoveAnimation, reduced: Boolean, modifier: M
         animation.bonusEnergy > 0 -> "+${animation.bonusEnergy} enerji"
         else -> null
     }
-    Surface(modifier, shape = RoundedCornerShape(14.dp), color = Panel.copy(alpha = 0.96f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, eventColor.copy(alpha = 0.52f))) {
+    Surface(modifier, shape = chamfer(9.dp), color = Panel.copy(alpha = 0.96f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, eventColor.copy(alpha = 0.7f))) {
         Row(Modifier.padding(horizontal = 11.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text, color = eventColor, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp)

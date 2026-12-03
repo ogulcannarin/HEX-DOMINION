@@ -12,6 +12,8 @@ val Night = Color(0xFF090F20)
 val Panel = Color(0xFF111B30)
 val PanelRaised = Color(0xFF17243D)
 val Line = Color(0xFF283852)
+/** A lighter edge for lit panel borders and the background lattice. */
+val EdgeLight = Color(0xFF3A5276)
 val Ink = Color(0xFFF1F5FC)
 val Muted = Color(0xFF9CAFCB)
 val Blue = Color(0xFF69AAFF)
@@ -79,7 +81,21 @@ fun DominionTheme(content: @Composable () -> Unit) {
             onSurface = Ink,
             onSurfaceVariant = Muted,
             outline = Line,
-            error = Red
+            outlineVariant = Line,
+            error = Red,
+            // Material's defaults for these are purple-grey; keep every surface in the night-blue family.
+            primaryContainer = PanelRaised,
+            onPrimaryContainer = Ink,
+            secondaryContainer = PanelRaised,
+            onSecondaryContainer = Ink,
+            surfaceVariant = PanelRaised,
+            surfaceContainerLowest = Night,
+            surfaceContainerLow = Panel,
+            surfaceContainer = Panel,
+            surfaceContainerHigh = PanelRaised,
+            surfaceContainerHighest = Line,
+            inverseSurface = Ink,
+            inverseOnSurface = Night
         ),
         content = content
     )

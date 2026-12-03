@@ -32,6 +32,8 @@ kotlin {
     androidTarget {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
+    // Desktop JVM: only for rendering screen previews on a PC (./gradlew :shared:desktopTest).
+    jvm("desktop")
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Shared"
@@ -56,6 +58,13 @@ kotlin {
         }
         androidUnitTest.dependencies {
             implementation("junit:junit:4.13.2")
+        }
+        val desktopTest by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
+                implementation("junit:junit:4.13.2")
+            }
         }
     }
 }

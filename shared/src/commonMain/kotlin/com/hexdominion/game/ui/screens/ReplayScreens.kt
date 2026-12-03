@@ -1,9 +1,8 @@
 package com.hexdominion.game.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,9 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.hexdominion.game.core.model.GameState
 import com.hexdominion.game.core.model.Outcome
 import com.hexdominion.game.core.replay.*
-import com.hexdominion.game.ui.components.Emblem
-import com.hexdominion.game.ui.components.MenuIcon
-import com.hexdominion.game.ui.components.MenuSymbol
+import com.hexdominion.game.ui.components.*
 import com.hexdominion.game.ui.theme.*
 import com.hexdominion.game.viewmodel.GameViewModel
 import com.hexdominion.game.viewmodel.ReplayMenuState
@@ -40,17 +37,14 @@ internal fun ModesScreen(model: GameViewModel, info: ReplayMenuState, busy: Bool
     val mission = remember(day) { model.replayModes.daily(day) }
     val dailyRecord = info.daily.record(day)
     val streak = remember(info.daily, day) { info.daily.streak(day) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        TextButton(onClick = { model.show(Screen.MENU) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
-            Text("‹  Ana menü")
-        }
-        Text("Oyun modları", color = Ink, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
+        ScreenHeader("Oyun modları", "Ana menü", { model.show(Screen.MENU) })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (message != null) Text(message, color = Red)
-            Surface(shape = RoundedCornerShape(17.dp), color = Panel,
-                border = BorderStroke(1.dp, Gold.copy(alpha = 0.48f))) {
-                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            HexPanel(Modifier.fillMaxWidth(), accent = Gold, selected = true, contentPadding = PaddingValues(14.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         ModeIcon(MenuSymbol.DAILY, Gold)
                         Column(Modifier.weight(1f)) {
@@ -65,25 +59,25 @@ internal fun ModesScreen(model: GameViewModel, info: ReplayMenuState, busy: Bool
                     Text("$status · ${streak.current} günlük seri · En uzun ${streak.longest}",
                         color = if (dailyRecord?.won == true) Mint else Muted, fontSize = 12.sp)
                     if (dailyRecord != null) Text("Bugünün rekoru ${dailyRecord.bestScore}", color = Muted, fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { model.startReplay(ReplayMode.DAILY) }, enabled = !busy,
-                            modifier = Modifier.weight(1f).heightIn(min = 42.dp)) {
-                            Text(if (dailyRecord == null) "Başlat" else "Tekrar oyna")
-                        }
-                        OutlinedButton(onClick = { model.openReplayMode(ReplayMode.DAILY) }, enabled = !busy,
-                            border = BorderStroke(1.dp, Line), modifier = Modifier.heightIn(min = 42.dp)) {
-                            Text("Rekorlar", color = Gold)
-                        }
+                    Spacer(Modifier.height(2.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CommandButton(if (dailyRecord == null) "Başlat" else "Tekrar oyna",
+                            { model.startReplay(ReplayMode.DAILY) }, Modifier.weight(1f), accent = Gold,
+                            enabled = !busy, icon = MenuSymbol.PLAY, height = 46.dp, fontSize = 15.sp)
+                        CommandButton("Rekorlar", { model.openReplayMode(ReplayMode.DAILY) }, Modifier.weight(0.8f),
+                            Tone.SECONDARY, accent = Gold, enabled = !busy, height = 46.dp, fontSize = 14.sp)
                     }
                 }
             }
+            SectionTitle("Hikâye ve maç")
             ModeCard("Kampanya", "Beş dünyada 200 bölüm", MenuSymbol.CAMPAIGN, Blue, !busy) { model.show(Screen.CAMPAIGN) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeCard("Klasik", "Temel fetih kuralları", MenuSymbol.PLAY, Blue, !busy, Modifier.weight(1f)) { model.start() }
-                ModeCard("Hızlı Maç", "Haritanı ve rakiplerini seç", MenuSymbol.MATCH, Mint, !busy, Modifier.weight(1f)) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ModeCard("Klasik", "Temel fetih kuralları", MenuSymbol.PLAY, Blue, !busy, Modifier.weight(1f).fillMaxHeight(), tall = true) { model.start() }
+                ModeCard("Hızlı Maç", "Haritanı ve rakiplerini seç", MenuSymbol.MATCH, Mint, !busy, Modifier.weight(1f).fillMaxHeight(), tall = true) {
                     model.show(Screen.QUICK_MATCH)
                 }
             }
+            SectionTitle("Sonsuz modlar")
             for (mode in listOf(ReplayMode.ENDLESS, ReplayMode.SURVIVAL)) {
                 val record = if (mode == ReplayMode.ENDLESS) {
                     info.personal.endless.bestStreak.takeIf { it > 0 }?.let { "Rekor $it harita" }
@@ -107,23 +101,16 @@ internal fun ReplayDetailScreen(mode: ReplayMode, model: GameViewModel, info: Re
     }
     val day = UtcChallengeClock.day(now)
     val accent = mode.accent()
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        TextButton(onClick = { model.show(Screen.MODES) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
-            Text("‹  Oyun modları")
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
+        ScreenHeader(mode.title, "Oyun modları", { model.show(Screen.MODES) }, accent = accent, eyebrow = mode.tagline()) {
+            ModeIcon(mode.symbol(), accent, big = true)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                ModeIcon(mode.symbol(), accent)
-                Column {
-                    Text(mode.title, color = Ink, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
-                    Text(mode.tagline(), color = accent, fontSize = 13.sp)
-                }
-            }
             DetailPanel("Nasıl oynanır?", accent) {
                 for (line in mode.rules()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("•", color = accent, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.padding(top = 7.dp).size(6.dp).background(accent, chamfer(2.dp)))
                         Text(line, color = Ink, fontSize = 14.sp)
                     }
                 }
@@ -152,16 +139,15 @@ internal fun ReplayDetailScreen(mode: ReplayMode, model: GameViewModel, info: Re
         }
         val resume = mode.persistent && mode in info.saves
         if (resume) {
-            Button(onClick = { model.startReplay(mode, load = true) }, enabled = !busy,
-                modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Kayıttan devam et", fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { model.startReplay(mode) }, enabled = !busy, border = BorderStroke(1.dp, Line),
-                modifier = Modifier.fillMaxWidth().height(46.dp)) { Text("Yeni oyun (kayıt silinir)", color = Muted) }
+            CommandButton("Kayıttan devam et", { model.startReplay(mode, load = true) }, Modifier.fillMaxWidth(),
+                accent = accent, enabled = !busy, icon = MenuSymbol.PLAY, height = 54.dp)
+            Spacer(Modifier.height(12.dp))
+            CommandButton("Yeni oyun", { model.startReplay(mode) }, Modifier.fillMaxWidth(), Tone.SECONDARY,
+                accent = Red, enabled = !busy, height = 48.dp, fontSize = 15.sp, detail = "Kayıtlı oyun silinir")
         } else {
             val played = mode == ReplayMode.DAILY && info.daily.record(day) != null
-            Button(onClick = { model.startReplay(mode) }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(50.dp)) {
-                Text(if (played) "Tekrar oyna" else "Başlat", fontWeight = FontWeight.Bold)
-            }
+            CommandButton(if (played) "Tekrar oyna" else "Başlat", { model.startReplay(mode) }, Modifier.fillMaxWidth(),
+                accent = accent, enabled = !busy, icon = MenuSymbol.PLAY, height = 54.dp)
         }
         Spacer(Modifier.height(10.dp))
     }
@@ -197,11 +183,9 @@ private fun records(mode: ReplayMode, info: ReplayMenuState, day: LocalDate): Li
 
 @Composable
 private fun DetailPanel(title: String, accent: Color, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = Panel, border = BorderStroke(1.dp, Line)) {
-        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(title, color = accent, fontWeight = FontWeight.Bold)
-            content()
-        }
+    HexPanel(Modifier.fillMaxWidth(), accent = accent, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title.uppercase(), color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.5.sp)
+        content()
     }
 }
 
@@ -238,34 +222,71 @@ private fun DailyCountdown(now: Instant) {
     val hours = (remaining / 3600).toString().padStart(2, '0')
     val minutes = (remaining / 60 % 60).toString().padStart(2, '0')
     val seconds = (remaining % 60).toString().padStart(2, '0')
-    Text("$hours:$minutes:$seconds", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    Box(Modifier.background(Gold.copy(alpha = 0.12f), chamfer(5.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+        Text("$hours:$minutes:$seconds", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+    }
 }
 
 @Composable
 private fun ModeCard(
     title: String, description: String, symbol: MenuSymbol, accent: Color, enabled: Boolean,
-    modifier: Modifier = Modifier, click: () -> Unit
+    modifier: Modifier = Modifier, tall: Boolean = false, click: () -> Unit
 ) {
-    Surface(onClick = click, enabled = enabled, modifier = modifier,
-        shape = RoundedCornerShape(14.dp), color = Panel, border = BorderStroke(1.dp, Line)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 59.dp).padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    if (tall) {
+        // Half-width card: icon above the text so the description gets the full width.
+        HexPanel(modifier.fillMaxWidth(), accent = accent, onClick = click, enabled = enabled,
+            contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ModeIcon(symbol, accent)
+                Spacer(Modifier.weight(1f))
+                Chevron(accent)
+            }
+            Column {
+                Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(description, color = Muted, fontSize = 12.sp, lineHeight = 15.sp)
+            }
+        }
+        return
+    }
+    HexPanel(modifier.fillMaxWidth(), accent = accent, onClick = click, enabled = enabled,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(11.dp)) {
             ModeIcon(symbol, accent)
             Column(Modifier.weight(1f)) {
-                Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(description, color = Muted, fontSize = 11.sp, lineHeight = 14.sp)
+                Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(description, color = Muted, fontSize = 12.sp, lineHeight = 15.sp)
             }
+            Chevron(accent)
         }
     }
 }
 
 @Composable
-private fun ModeIcon(symbol: MenuSymbol, accent: Color) {
-    Surface(shape = RoundedCornerShape(8.dp), color = accent.copy(alpha = .14f)) {
-        Box(Modifier.size(33.dp), contentAlignment = Alignment.Center) {
-            MenuIcon(symbol, accent, Modifier.size(20.dp))
-        }
+private fun ModeIcon(symbol: MenuSymbol, accent: Color, big: Boolean = false) {
+    val side = if (big) 52.dp else 38.dp
+    Box(Modifier.size(side).background(accent.copy(alpha = .14f), chamfer(if (big) 10.dp else 7.dp)),
+        contentAlignment = Alignment.Center) {
+        MenuIcon(symbol, accent, Modifier.size(if (big) 28.dp else 21.dp))
     }
+}
+
+@Composable
+private fun Chevron(accent: Color) {
+    androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
+        val w = size.width
+        val stroke = 2.dp.toPx()
+        drawLine(accent.copy(alpha = 0.7f), androidx.compose.ui.geometry.Offset(w * 0.35f, w * 0.18f),
+            androidx.compose.ui.geometry.Offset(w * 0.70f, w * 0.5f), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(accent.copy(alpha = 0.7f), androidx.compose.ui.geometry.Offset(w * 0.70f, w * 0.5f),
+            androidx.compose.ui.geometry.Offset(w * 0.35f, w * 0.82f), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text.uppercase(), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
+        modifier = Modifier.padding(top = 8.dp, start = 2.dp))
 }
 
 @Composable
@@ -291,8 +312,8 @@ internal fun ReplayResult(
         Text(run.day?.let { "${run.mode.title} · $it UTC" } ?: run.mode.title, color = Muted)
         Text(run.score.toString(), color = Ink, fontSize = 39.sp, fontWeight = FontWeight.Black)
         Text(if (record) "Yeni kişisel rekor" else "Kişisel rekor $best", color = Gold)
-        Surface(shape = RoundedCornerShape(15.dp), color = Panel, border = BorderStroke(1.dp, Line)) {
-            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HexPanel(Modifier.fillMaxWidth(), accent = accent, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 val progress = when (run.mode) {
                     ReplayMode.ENDLESS -> "Tamamlanan mücadele" to run.completed
                     ReplayMode.SURVIVAL -> "Savunulan aşama" to run.completed
@@ -314,14 +335,13 @@ internal fun ReplayResult(
             }
         }
         if (message != null) Text(message, color = Red)
-        Button(onClick = {
+        Spacer(Modifier.height(4.dp))
+        CommandButton(if (next) "Sonraki mücadele" else "Yeniden başlat", {
             if (next) model.nextReplay() else model.startReplay(run.mode, retryDay = run.day)
-        }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(49.dp)) {
-            Text(if (next) "Sonraki mücadele" else "Yeniden başlat")
-        }
-        OutlinedButton(onClick = model::leaveReplayResult, enabled = !busy, modifier = Modifier.fillMaxWidth().height(47.dp)) {
-            Text("Oyun modları")
-        }
+        }, Modifier.fillMaxWidth(), accent = accent, enabled = !busy,
+            icon = if (next) MenuSymbol.PLAY else MenuSymbol.REPLAY, height = 54.dp)
+        CommandButton("Oyun modları", model::leaveReplayResult, Modifier.fillMaxWidth(), Tone.SECONDARY,
+            enabled = !busy, height = 48.dp, fontSize = 15.sp)
     }
 }
 

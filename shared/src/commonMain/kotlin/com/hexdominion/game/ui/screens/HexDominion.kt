@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hexdominion.game.audio.FeedbackOutput
 import com.hexdominion.game.core.campaign.World
 import com.hexdominion.game.ui.theme.DominionTheme
-import com.hexdominion.game.ui.theme.Night
+import com.hexdominion.game.ui.components.dominionBackdrop
 import com.hexdominion.game.viewmodel.GameViewModel
 import com.hexdominion.game.viewmodel.Screen
 
@@ -30,7 +30,7 @@ fun HexDominion(model: GameViewModel, audio: FeedbackOutput) {
     LaunchedEffect(model, audio) { model.feedback.collect(audio::play) }
     BackHandler(ui.screen != Screen.MENU) { model.back() }
     DominionTheme {
-        Box(Modifier.fillMaxSize().background(Night).safeDrawingPadding()) {
+        Box(Modifier.fillMaxSize().dominionBackdrop().safeDrawingPadding()) {
             val duration = if (ui.preferences.reducedMotion) 0 else 175
             AnimatedContent(ui.screen, modifier = Modifier.fillMaxSize(),
                 transitionSpec = { fadeIn(tween(duration)) togetherWith fadeOut(tween(duration)) },

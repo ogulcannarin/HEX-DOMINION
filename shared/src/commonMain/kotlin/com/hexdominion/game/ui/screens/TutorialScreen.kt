@@ -19,7 +19,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,6 +45,10 @@ import com.hexdominion.game.core.hex.HexCoordinate
 import com.hexdominion.game.core.hex.HexLayout
 import com.hexdominion.game.core.model.Power
 import com.hexdominion.game.ui.components.AnimatedEnergy
+import com.hexdominion.game.ui.components.CommandButton
+import com.hexdominion.game.ui.components.MenuSymbol
+import com.hexdominion.game.ui.components.chamfer
+import com.hexdominion.game.ui.components.Tone as ButtonTone
 import com.hexdominion.game.ui.components.HexBoard
 import com.hexdominion.game.ui.theme.*
 import com.hexdominion.game.ui.tutorial.Callout
@@ -70,7 +73,8 @@ internal fun TutorialScreen(reducedMotion: Boolean, finish: (Screen) -> Unit) {
             Text("ÖĞRETİCİ  ${index + 1}/${lessons.size}", color = Muted, fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { finish(Screen.MENU) }) { Text("Atla", color = Muted) }
+            CommandButton("Atla", { finish(Screen.MENU) }, tone = ButtonTone.GHOST, accent = Muted, height = 40.dp,
+                fontSize = 14.sp, horizontalPadding = 12.dp)
         }
         StepDots(index, lessons.size, reducedMotion)
         Spacer(Modifier.height(10.dp))
@@ -88,7 +92,7 @@ internal fun TutorialScreen(reducedMotion: Boolean, finish: (Screen) -> Unit) {
                     lesson.tag?.let {
                         Spacer(Modifier.width(8.dp))
                         Text(it, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Gold.copy(alpha = 0.14f))
+                            modifier = Modifier.clip(chamfer(5.dp)).background(Gold.copy(alpha = 0.14f))
                                 .padding(horizontal = 7.dp, vertical = 3.dp))
                     }
                 }
@@ -101,19 +105,14 @@ internal fun TutorialScreen(reducedMotion: Boolean, finish: (Screen) -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { index-- }, enabled = index > 0, shape = RoundedCornerShape(15.dp),
-                border = BorderStroke(1.dp, Line), modifier = Modifier.weight(1f).height(50.dp)) {
-                Text("Geri", color = if (index > 0) Ink else Muted)
-            }
-            Button(onClick = { if (last) finish(Screen.MODES) else index++ }, shape = RoundedCornerShape(15.dp),
-                modifier = Modifier.weight(2f).height(50.dp)) {
-                Text(if (last) "Oynamaya başla" else "İleri", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            }
+            CommandButton("Geri", { index-- }, Modifier.weight(1f), ButtonTone.SECONDARY, enabled = index > 0,
+                height = 52.dp, fontSize = 15.sp)
+            CommandButton(if (last) "Oynamaya başla" else "İleri", { if (last) finish(Screen.MODES) else index++ },
+                Modifier.weight(2f), icon = if (last) MenuSymbol.PLAY else null, height = 52.dp)
         }
         if (last) {
-            TextButton(onClick = { finish(Screen.GUIDE) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Kural özetini oku", color = Blue)
-            }
+            CommandButton("Kural özetini oku", { finish(Screen.GUIDE) }, Modifier.align(Alignment.CenterHorizontally),
+                ButtonTone.GHOST, height = 42.dp, fontSize = 14.sp)
         }
     }
 }
@@ -218,7 +217,7 @@ private fun CalloutPill(callout: Callout, reducedMotion: Boolean) {
         Tone.BAD -> Red
         Tone.GOLD -> Gold
     }
-    Surface(shape = RoundedCornerShape(if (callout.big) 18.dp else 13.dp), color = PanelRaised.copy(alpha = 0.95f),
+    Surface(shape = chamfer(if (callout.big) 11.dp else 8.dp), color = PanelRaised.copy(alpha = 0.95f),
         border = BorderStroke(if (callout.big) 2.dp else 1.dp, accent.copy(alpha = 0.75f)),
         shadowElevation = 6.dp,
         modifier = Modifier.padding(horizontal = 6.dp).graphicsLayer {
@@ -313,7 +312,7 @@ private fun PowerRow(active: Power?, reducedMotion: Boolean) {
             val on = power == active
             val scale by animateFloatAsState(if (on) 1.08f else 1f,
                 if (reducedMotion) tween(0) else spring(Spring.DampingRatioMediumBouncy), label = "power chip")
-            Surface(shape = RoundedCornerShape(12.dp), color = if (on) power.accent.copy(alpha = 0.22f) else Panel,
+            Surface(shape = chamfer(8.dp), color = if (on) power.accent.copy(alpha = 0.22f) else Panel,
                 border = BorderStroke(if (on) 2.dp else 1.dp, if (on) power.accent else Line),
                 modifier = Modifier.weight(1f).height(38.dp).graphicsLayer { scaleX = scale; scaleY = scale }) {
                 Box(contentAlignment = Alignment.Center) {
@@ -327,7 +326,7 @@ private fun PowerRow(active: Power?, reducedMotion: Boolean) {
 
 @Composable
 private fun EnergyRow(energy: Int, reducedMotion: Boolean) {
-    Surface(shape = RoundedCornerShape(14.dp), color = Panel, border = BorderStroke(1.dp, Line),
+    Surface(shape = chamfer(10.dp), color = Panel, border = BorderStroke(1.dp, Line),
         modifier = Modifier.semantics { contentDescription = "Enerji $energy / 10" }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically) {
