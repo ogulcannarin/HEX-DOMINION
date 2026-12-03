@@ -1,0 +1,41 @@
+# XcodeGen spec: `xcodegen generate` in this folder writes HexDominion.xcodeproj.
+# Build the Kotlin framework first: ./gradlew :shared:linkReleaseFrameworkIosArm64
+name: HexDominion
+options:
+  bundleIdPrefix: com.hexdominion
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  HexDominion:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+      # The same generated sounds the Android build ships, copied into the app bundle's root.
+      - path: ../app/src/main/res/raw
+        buildPhase: resources
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: HEX DOMINION
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: true
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+        # Compose Multiplatform requires this key and refuses to start without it.
+        CADisableMinimumFrameDurationOnPhone: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hexdominion.game
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ENABLE_BITCODE: NO
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/bin/iosArm64/releaseFramework
+        OTHER_LDFLAGS: $(inherited) -framework Shared -lc++ -framework AVFAudio -framework Metal -framework QuartzCore -framework CoreText -framework CoreGraphics -framework UIKit

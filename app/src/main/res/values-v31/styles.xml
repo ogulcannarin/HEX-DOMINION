@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.HexDominion" parent="Theme.HexDominion.Base">
+        <item name="android:windowSplashScreenBackground">#090F20</item>
+    </style>
+</resources>

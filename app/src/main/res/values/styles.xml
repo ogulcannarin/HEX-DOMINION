@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.HexDominion.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#090F20</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="Theme.HexDominion" parent="Theme.HexDominion.Base" />
+</resources>
